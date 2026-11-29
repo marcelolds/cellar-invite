@@ -1,0 +1,143 @@
+<!doctype html>
+<!--
+  Invite link page (src/features/household/invite-link.ts). Published as-is on GitHub
+  Pages from the public repository marcelolds/cellar-invite (docs/operations.md, "Página
+  do convite"). WhatsApp only turns http(s) into links, so the message points here and
+  this page hands the code to the app (adega://convite?c=CODE). No tracking, no requests:
+  the code never leaves the person's phone.
+-->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Convite</title>
+    <meta property="og:title" content="Convite para a adega" />
+    <meta property="og:description" content="Toque para entrar na casa no app." />
+    <style>
+      :root {
+        --bg: #f8f4ee;
+        --surface: #ffffff;
+        --text: #231a16;
+        --muted: #6f625a;
+        --primary: #7b1e3a;
+        --on-primary: #ffffff;
+        --border: #e9e0d5;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a1412;
+          --surface: #251d1a;
+          --text: #f2eae4;
+          --muted: #b5a89f;
+          --primary: #e58fa6;
+          --on-primary: #1a1412;
+          --border: #3a2f2b;
+        }
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          17px/1.5 -apple-system,
+          system-ui,
+          sans-serif;
+        padding: 24px 16px;
+        box-sizing: border-box;
+      }
+      main {
+        width: 100%;
+        max-width: 380px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 26px;
+        line-height: 1.2;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .open {
+        display: block;
+        text-align: center;
+        background: var(--primary);
+        color: var(--on-primary);
+        text-decoration: none;
+        font-weight: 600;
+        padding: 14px;
+        border-radius: 14px;
+      }
+      .code {
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        text-align: center;
+        color: var(--text);
+        user-select: all;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 id="title">Convite para a adega</h1>
+      <div id="valid">
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <p id="lead">Toque no botão para abrir o app e entrar na casa.</p>
+          <a class="open" id="open" href="#">Abrir o app</a>
+          <p id="noapp">
+            Ainda não tem o app? Instale, entre com o seu e-mail e toque no link de novo. Se
+            preferir, use este código em “Recebi um convite”:
+          </p>
+          <div class="code" id="code"></div>
+        </div>
+      </div>
+      <p id="invalid" hidden>
+        Este link de convite está incompleto. Peça a quem convidou para enviar de novo.
+      </p>
+    </main>
+    <script>
+      (function () {
+        var en = !/^pt/i.test(navigator.language || '');
+        if (en) {
+          document.documentElement.lang = 'en';
+          document.getElementById('title').textContent = 'Cellar invite';
+          document.getElementById('lead').textContent =
+            'Tap the button to open the app and join the household.';
+          document.getElementById('open').textContent = 'Open the app';
+          document.getElementById('noapp').textContent =
+            'Don’t have the app yet? Install it, sign in with your e-mail and tap the link again. Or use this code in “I got an invite”:';
+          document.getElementById('invalid').textContent =
+            'This invite link is incomplete. Ask whoever invited you to send it again.';
+        }
+        var raw = new URLSearchParams(location.search).get('c') || '';
+        var code = raw.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (code.length !== 8) {
+          document.getElementById('valid').hidden = true;
+          document.getElementById('invalid').hidden = false;
+          return;
+        }
+        var appUrl = 'adega://convite?c=' + code;
+        document.getElementById('open').href = appUrl;
+        document.getElementById('code').textContent = code.slice(0, 4) + '-' + code.slice(4);
+        // Try once on arrival; iOS asks "Open in the app?" and the button stays as the fallback.
+        location.href = appUrl;
+      })();
+    </script>
+  </body>
+</html>
